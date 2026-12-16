@@ -43,6 +43,12 @@ The [results report](outputs/results.md) gives per-fault precision and recall wi
 
 ![Episode-cluster bootstrap confusion matrix for the rules](outputs/fig_confusion.png)
 
+## Threshold sensitivity
+
+The sweep changes the commanded opening and gripper gap cutoffs while reusing the same injected trials. Motion limits are refitted on the even episodes at each grid point. The plot shows how correctly labeled fault recall and alarms on unmodified holdouts respond to the two cutoffs.
+
+![Held-out recall and false-alarm rate across the gripper thresholds](outputs/fig_sensitivity.png)
+
 ## What changed after the first pilot
 
 The original smoothing erased some quick release commands and incorrectly flagged drops. Allowing shorter OPEN runs kept those releases visible to the grammar.

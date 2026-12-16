@@ -44,6 +44,8 @@ Precision includes flags from every trial, including unmodified holdouts. Interv
 
 [Confusion matrix](fig_confusion.png)
 
+[Threshold sensitivity](fig_sensitivity.png) reuses the same holdout trials at every grid point and refits motion limits on the even episodes.
+
 ## Limits
 
 Injected faults are cleaner than real failures. The dataset covers one task on one robot, and the recordings have no human-labeled real failures.

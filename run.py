@@ -33,7 +33,11 @@ def main() -> None:
         plot_evaluation(evaluation, args.out)
     except (OSError, ValueError, KeyError) as exc:
         parser.exit(1, f"Evaluation failed: {exc}\n")
-    print(json.dumps(evaluation.results["fault_test"], indent=2))
+    test = evaluation.results["fault_test"]
+    detected = sum(fault["rules_right_type"] for fault in test["per_fault"].values())
+    total = sum(fault["n"] for fault in test["per_fault"].values())
+    print(f"Correctly labeled faults: {detected} / {total}")
+    print(f"Unmodified holdouts flagged: {test['false_alarms_on_clean']} / {test['heldout_clean_episodes']}")
     audit = evaluation.results["real_audit"]
     print(f"Canonical: {audit['canonical_parse']} / {audit['episodes']}")
 

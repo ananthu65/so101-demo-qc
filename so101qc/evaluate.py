@@ -10,6 +10,7 @@ from .data import Episode
 from .faults import FAULTS, FaultyEpisode, can_inject, inject
 from .grammar import CANONICAL, Flag, Thresholds, calibrate, check
 from .metrics import summarize_predictions
+from .sensitivity import sweep_thresholds
 from .symbols import FPS, SYM, runs, symbols
 
 DATASET = "lerobot/svla_so101_pickplace"
@@ -107,6 +108,7 @@ def evaluate(
         "calibration_episodes": len(calib),
         "thresholds_from_even_episodes": {name: round(value, 3) for name, value in thr.items()},
         "real_audit": audit_episodes(episodes, thr, settings),
+        "threshold_sensitivity": sweep_thresholds(calib, clean, faulty, settings),
         "fault_test": {
             "heldout_clean_episodes": len(clean),
             "false_alarms_on_clean": fp_clean,

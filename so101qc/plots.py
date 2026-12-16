@@ -75,6 +75,7 @@ def plot_evaluation(evaluation: Evaluation, out: Path) -> None:
     fig.savefig(out / "fig_recall.png", dpi=180)
     plt.close(fig)
     plot_confusion(evaluation, out / "fig_confusion.png")
+    plot_sensitivity(evaluation, out / "fig_sensitivity.png")
 
 
 def plot_confusion(evaluation: Evaluation, path: Path) -> None:
@@ -94,6 +95,36 @@ def plot_confusion(evaluation: Evaluation, path: Path) -> None:
             ax.text(col, row, f"{share:.0%}\n[{lower:.0%}, {upper:.0%}]", ha="center",
                     va="center", color="white" if share > 0.55 else "#14273d", fontsize=8)
     fig.colorbar(matrix, ax=ax, shrink=0.8, label="Trial share within true label")
+    fig.tight_layout()
+    fig.savefig(path, dpi=180)
+    plt.close(fig)
+
+
+def plot_sensitivity(evaluation: Evaluation, path: Path) -> None:
+    """Show correct-label recall and false-alarm rates across the cutoff sweep."""
+    sweep = evaluation.results["threshold_sensitivity"]
+    axes_data = [
+        ("Correctly labeled faults", "correct_labels", "faulty_trials", "Blues"),
+        ("Unmodified holdouts flagged", "false_alarms", "clean_trials", "Oranges"),
+    ]
+    fig, axes = plt.subplots(1, 2, figsize=(10, 3.9), sharey=True)
+    for ax, (title, metric, denominator, palette) in zip(axes, axes_data):
+        fractions = np.array(sweep[metric]) / sweep[denominator]
+        vmax = max(float(fractions.max()), 0.01)
+        chart = ax.imshow(fractions, cmap=palette, vmin=0, vmax=vmax, origin="lower", aspect="auto")
+        ax.set_xticks(range(len(sweep["open_cmd"])), [f"{v:g}" for v in sweep["open_cmd"]])
+        ax.set_yticks(range(len(sweep["hold_gap"])), [f"{v:g}" for v in sweep["hold_gap"]])
+        ax.set_xlabel("OPEN_CMD")
+        ax.set_title(title)
+        row_ref = sweep["hold_gap"].index(sweep["reference_hold_gap"])
+        col_ref = sweep["open_cmd"].index(sweep["reference_open_cmd"])
+        ax.add_patch(plt.Rectangle((col_ref - 0.49, row_ref - 0.49), 0.98, 0.98,
+                                   fill=False, edgecolor="#1e6864", lw=2))
+        for (row, col), value in np.ndenumerate(fractions):
+            ax.text(col, row, f"{value:.0%}", ha="center", va="center",
+                    color="white" if value > 0.58 * vmax else "#14273d")
+        fig.colorbar(chart, ax=ax, label="Trial share")
+    axes[0].set_ylabel("HOLD_GAP")
     fig.tight_layout()
     fig.savefig(path, dpi=180)
     plt.close(fig)
