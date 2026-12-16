@@ -9,6 +9,7 @@ from .config import DEFAULT_SETTINGS, Settings
 from .data import Episode
 from .faults import FAULTS, FaultyEpisode, can_inject, inject
 from .grammar import CANONICAL, Flag, Thresholds, calibrate, check
+from .metrics import summarize_predictions
 from .symbols import FPS, SYM, runs, symbols
 
 DATASET = "lerobot/svla_so101_pickplace"
@@ -110,6 +111,7 @@ def evaluate(
             "heldout_clean_episodes": len(clean),
             "false_alarms_on_clean": fp_clean,
             "per_fault": per_fault,
+            "classification": summarize_predictions(clean, clean_flags, faulty, fault_flags),
             "baseline_false_alarms_on_clean": int((clean_scores > cut).sum()),
             "baseline_note": (
                 "Isolation Forest on 8 episode statistics. The strict score cutoff uses a "

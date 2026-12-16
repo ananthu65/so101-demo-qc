@@ -39,6 +39,10 @@ The rules assigned the correct label to **132 of 150** injected faults. Isolatio
 
 ![Share of injected faults found by the rules and Isolation Forest](outputs/fig_recall.png)
 
+The [results report](outputs/results.md) gives per-fault precision and recall with bootstrap confidence intervals. The confusion matrix splits a trial’s weight evenly across its distinct flags and resamples whole source episodes with all their fault variants.
+
+![Episode-cluster bootstrap confusion matrix for the rules](outputs/fig_confusion.png)
+
 ## What changed after the first pilot
 
 The original smoothing erased some quick release commands and incorrectly flagged drops. Allowing shorter OPEN runs kept those releases visible to the grammar.

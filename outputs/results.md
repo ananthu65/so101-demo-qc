@@ -29,6 +29,21 @@ Rules flagged 1/25 unmodified holdouts. Isolation Forest flagged 1.
 
 Isolation Forest on 8 episode statistics. The strict score cutoff uses a quantile of clean holdout scores, targeting the rules' false-alarm rate with a minimum budget of one episode. Ties can reduce the observed rate.
 
+### Fault classification
+
+Precision includes flags from every trial, including unmodified holdouts. Intervals resample source episodes with all of their variants together.
+
+| Fault | Precision (95% CI) | Recall (95% CI) |
+| --- | ---: | ---: |
+| missed grasp | 80.7% [58.1%, 100.0%] | 100.0% [100.0%, 100.0%] |
+| drop | 100.0% [100.0%, 100.0%] | 100.0% [100.0%, 100.0%] |
+| regrasp | 100.0% [100.0%, 100.0%] | 80.0% [64.0%, 96.0%] |
+| pause | 80.7% [58.1%, 100.0%] | 100.0% [100.0%, 100.0%] |
+| glitch | 100.0% [100.0%, 100.0%] | 48.0% [28.0%, 68.0%] |
+| incomplete | 100.0% [100.0%, 100.0%] | 100.0% [100.0%, 100.0%] |
+
+[Confusion matrix](fig_confusion.png)
+
 ## Limits
 
 Injected faults are cleaner than real failures. The dataset covers one task on one robot, and the recordings have no human-labeled real failures.

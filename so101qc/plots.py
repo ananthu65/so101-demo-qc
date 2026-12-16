@@ -74,3 +74,26 @@ def plot_evaluation(evaluation: Evaluation, out: Path) -> None:
     fig.tight_layout()
     fig.savefig(out / "fig_recall.png", dpi=180)
     plt.close(fig)
+    plot_confusion(evaluation, out / "fig_confusion.png")
+
+
+def plot_confusion(evaluation: Evaluation, path: Path) -> None:
+    """Plot label shares with pointwise episode-bootstrap intervals."""
+    confusion = evaluation.results["fault_test"]["classification"]["confusion"]
+    shares = np.array(confusion["row_fraction"])
+    fig, ax = plt.subplots(figsize=(11, 6.2))
+    matrix = ax.imshow(shares, cmap="Blues", vmin=0, vmax=1, aspect="auto")
+    ax.set_xticks(np.arange(shares.shape[1]), [name.replace("_", "\n") for name in confusion["predicted_labels"]])
+    ax.set_yticks(np.arange(shares.shape[0]), [name.replace("_", " ") for name in confusion["true_labels"]])
+    ax.set_xlabel("Flags emitted by the rules")
+    ax.set_ylabel("Injected fault or unmodified episode")
+    ax.set_title("Fraction of trials by label (95% episode-bootstrap intervals)")
+    for (row, col), share in np.ndenumerate(shares):
+        lower, upper = confusion["cell_cis"][row][col]
+        if upper > 0:
+            ax.text(col, row, f"{share:.0%}\n[{lower:.0%}, {upper:.0%}]", ha="center",
+                    va="center", color="white" if share > 0.55 else "#14273d", fontsize=8)
+    fig.colorbar(matrix, ax=ax, shrink=0.8, label="Trial share within true label")
+    fig.tight_layout()
+    fig.savefig(path, dpi=180)
+    plt.close(fig)

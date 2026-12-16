@@ -46,9 +46,32 @@ def write_markdown(results: dict, path: Path) -> None:
         "",
         test["baseline_note"],
         "",
+        "### Fault classification",
+        "",
+        "Precision includes flags from every trial, including unmodified holdouts. "
+        "Intervals resample source episodes with all of their variants together.",
+        "",
+        "| Fault | Precision (95% CI) | Recall (95% CI) |",
+        "| --- | ---: | ---: |",
+    ])
+    for kind, metrics in test["classification"]["per_fault"].items():
+        precision = format_interval(metrics["precision"], metrics["precision_ci"])
+        recall = format_interval(metrics["recall"], metrics["recall_ci"])
+        lines.append(f"| {kind.replace('_', ' ')} | {precision} | {recall} |")
+    lines.extend([
+        "",
+        "[Confusion matrix](fig_confusion.png)",
+        "",
         "## Limits",
         "",
         "Injected faults are cleaner than real failures. The dataset covers one task on one "
         "robot, and the recordings have no human-labeled real failures.",
     ])
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def format_interval(value: float | None, ci: list[float] | None) -> str:
+    """Format a metric and its interval as percentages."""
+    if value is None or ci is None:
+        return "—"
+    return f"{value:.1%} [{ci[0]:.1%}, {ci[1]:.1%}]"
