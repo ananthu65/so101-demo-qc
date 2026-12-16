@@ -2,6 +2,10 @@
 
 from pathlib import Path
 
+from .config import Settings
+from .data import Episode
+from .grammar import Thresholds, check
+
 
 def write_markdown(results: dict, path: Path) -> None:
     """Write a compact Markdown view of the JSON results."""
@@ -106,3 +110,13 @@ def format_interval(value: float | None, ci: list[float] | None) -> str:
     if value is None or ci is None:
         return "—"
     return f"{value:.1%} [{ci[0]:.1%}, {ci[1]:.1%}]"
+
+
+def episode_summary(episode: Episode, thr: Thresholds, settings: Settings) -> str:
+    """Format a selected episode's phases and timestamped flags."""
+    phases, flags, labels = check(episode["S"], episode["A"], thr, settings)
+    lines = [f"Episode {episode['id']}", "Phases: " + " > ".join(labels)]
+    lines.extend(f"  {start:6.2f}–{end:6.2f} s  {name}" for name, start, end in phases)
+    lines.append("Flags:" if flags else "No flags.")
+    lines.extend(f"  {time:6.2f} s  {kind}: {reason}" for kind, time, reason in flags)
+    return "\n".join(lines)

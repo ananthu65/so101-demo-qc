@@ -20,6 +20,8 @@ python run.py
 
 Use `python scripts/fetch_data.py --resume` to reuse valid cached pages. The runner defaults to `--data data/pages --out outputs`. Edit [config.yaml](config.yaml) or pass `--config` with a YAML file of threshold overrides. Fault variants are built using the repository defaults so the ground truth stays fixed across overrides. It writes [JSON results](outputs/results.json), a [Markdown report](outputs/results.md), and figures.
 
+To inspect one recording, run `python run.py --episode 33`. The command prints its phases and flags and writes `outputs/episode_33.png`.
+
 ## Results
 
 The canonical sequence occurred in **48 of 50** recordings. Motion thresholds were fitted on the even-numbered episodes. Faults were injected into copies of the odd-numbered episodes, and the unmodified versions served as clean holdouts for false-alarm accounting.

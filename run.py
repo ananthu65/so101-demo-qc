@@ -13,18 +13,31 @@ def main() -> None:
     from so101qc.config import load_settings
     from so101qc.data import load
     from so101qc.evaluate import evaluate
-    from so101qc.plots import plot_evaluation
-    from so101qc.report import write_markdown
+    from so101qc.grammar import calibrate
+    from so101qc.plots import plot_evaluation, timeline
+    from so101qc.report import episode_summary, write_markdown
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", type=Path, default=Path("data/pages"))
     parser.add_argument("--out", type=Path, default=Path("outputs"))
     parser.add_argument("--config", type=Path, help="YAML overrides for the default thresholds")
+    parser.add_argument("--episode", type=int, help="print the flags and plot one episode")
     parser.add_argument("--synthetic", action="store_true", help="label a smoke-test sample")
     args = parser.parse_args()
     try:
         episodes, rows = load(args.data)
         settings = load_settings(args.config)
+        if args.episode is not None:
+            selected = next((ep for ep in episodes if ep["id"] == args.episode), None)
+            if selected is None:
+                raise ValueError(f"Episode {args.episode} is absent from the input pages.")
+            thr = calibrate([ep for ep in episodes if ep["id"] % 2 == 0], settings)
+            args.out.mkdir(parents=True, exist_ok=True)
+            path = args.out / f"episode_{args.episode}.png"
+            timeline([(selected, f"Episode {args.episode}")], thr, settings, path)
+            print(episode_summary(selected, thr, settings))
+            print(f"Timeline: {path}")
+            return
         evaluation = evaluate(episodes, rows, settings=settings, synthetic=args.synthetic)
         args.out.mkdir(parents=True, exist_ok=True)
         summary = json.dumps(evaluation.results, indent=2, allow_nan=False) + "\n"
