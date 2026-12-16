@@ -46,8 +46,10 @@ def summarize_predictions(
     correct = np.zeros_like(predicted)
     actual = np.zeros_like(predicted)
     confusion = np.zeros((len(clean), len(TRUTH), len(LABELS)))
-    records = [(ep["id"], "clean", flags) for ep, flags in zip(clean, clean_flags)]
-    records += [(ep["id"], ep["kind"], flags) for ep, flags in zip(faulty, fault_flags)]
+    records = [(ep["id"], "clean", flags) for ep, flags in zip(clean, clean_flags, strict=True)]
+    records += [
+        (ep["id"], ep["kind"], flags) for ep, flags in zip(faulty, fault_flags, strict=True)
+    ]
     for episode, truth, flags in records:
         group = positions[episode]
         names = {label for label, _, _ in flags} or {"no_flag"}

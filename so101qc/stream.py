@@ -69,7 +69,9 @@ class StreamingChecker:
             if previous == HOLD:
                 return self._emit("drop", onset, index, "closed without a release command")
             if previous == OPEN and not self._held:
-                return self._emit("missed_grasp", onset, index, "closed after opening without a hold")
+                return self._emit(
+                    "missed_grasp", onset, index, "closed after opening without a hold"
+                )
         return []
 
     def _median_step(self, arm: JointArray, index: int, observed: int) -> list[StreamEvent]:
@@ -83,7 +85,10 @@ class StreamingChecker:
         score = float(np.abs(values[half] - np.median(values, axis=0)).max())
         if score > self.thresholds["median_residual"]:
             return self._emit(
-                "glitch", index - half, observed, f"joint deviates {score:.1f} units from its local median"
+                "glitch",
+                index - half,
+                observed,
+                f"joint deviates {score:.1f} units from its local median",
             )
         return []
 
@@ -92,8 +97,14 @@ class StreamingChecker:
         if self._closed:
             raise RuntimeError("Start a new checker for the next episode.")
         S, A = np.asarray(state, dtype=float), np.asarray(action, dtype=float)
-        if S.shape != (6,) or A.shape != (6,) or not (np.isfinite(S).all() and np.isfinite(A).all()):
-            raise ValueError("Each frame needs six finite state values and six finite action values.")
+        if (
+            S.shape != (6,)
+            or A.shape != (6,)
+            or not (np.isfinite(S).all() and np.isfinite(A).all())
+        ):
+            raise ValueError(
+                "Each frame needs six finite state values and six finite action values."
+            )
 
         index = self._frames
         self._frames += 1
@@ -130,7 +141,9 @@ class StreamingChecker:
             alerts += self._emit("no_grasp", 0, self._frames, "no holding phase confirmed")
         last = self._confirmed if self._confirmed is not None else self._pending
         if last is not None and last != EMPTY:
-            alerts += self._emit("incomplete", self._frames, self._frames, f"recording ends in {SYM[last]}")
+            alerts += self._emit(
+                "incomplete", self._frames, self._frames, f"recording ends in {SYM[last]}"
+            )
         return alerts
 
 

@@ -52,13 +52,19 @@ def check(
         if prev_label == OPEN and label == EMPTY:
             if not any(end <= prev_start for _, end in holds):
                 flags.append(
-                    ("missed_grasp", start / FPS,
-                     "gripper closed fully after reaching: nothing grasped")
+                    (
+                        "missed_grasp",
+                        start / FPS,
+                        "gripper closed fully after reaching: nothing grasped",
+                    )
                 )
         if prev_label == HOLD and label == EMPTY:
             flags.append(
-                ("drop", start / FPS,
-                 "fingers closed fully while still commanded closed: object slipped")
+                (
+                    "drop",
+                    start / FPS,
+                    "fingers closed fully while still commanded closed: object slipped",
+                )
             )
     if len(holds) > 1:
         flags.append(("regrasp", holds[1][0] / FPS, f"{len(holds)} separate grasps in one episode"))
@@ -72,10 +78,17 @@ def check(
         length, offset = longest_still(speed[start:end] < thr["still_speed"])
         if length / FPS > thr["pause_s"]:
             flags.append(
-                ("pause", (start + offset) / FPS,
-                 f"arm still for {length / FPS:.1f} s in the middle of the task")
+                (
+                    "pause",
+                    (start + offset) / FPS,
+                    f"arm still for {length / FPS:.1f} s in the middle of the task",
+                )
             )
-        scores = speed if settings.glitch_method == "jump" else median_residual(S, settings.median_window)
+        scores = (
+            speed
+            if settings.glitch_method == "jump"
+            else median_residual(S, settings.median_window)
+        )
         peak = int(np.argmax(scores))
         score = scores[peak]
         if score > thr[settings.glitch_method]:
@@ -101,17 +114,23 @@ def calibrate(episodes: list[Episode], settings: Settings = DEFAULT_SETTINGS) ->
     moving = all_speeds[all_speeds > 0]
     still_speed = float(np.percentile(moving, settings.still_percentile)) if moving.size else 0.0
     still_runs = []
-    for ep, speed in zip(episodes, speeds):
-        opens = [(start, end) for label, start, end in runs(symbols(ep["S"], ep["A"], settings))
-                 if label == OPEN]
+    for ep, speed in zip(episodes, speeds, strict=True):
+        opens = [
+            (start, end)
+            for label, start, end in runs(symbols(ep["S"], ep["A"], settings))
+            if label == OPEN
+        ]
         if opens:
-            span = speed[opens[0][0]:opens[-1][1]]
+            span = speed[opens[0][0] : opens[-1][1]]
             still_runs.append(longest_still(span < still_speed)[0] / FPS)
     return {
         "still_speed": still_speed,
         "pause_s": max(still_runs, default=0.0) + settings.pause_margin_s,
         "jump": settings.jump_multiplier * float(max(speed.max(initial=0.0) for speed in speeds)),
-        "median_residual": settings.residual_multiplier * float(max(
-            median_residual(ep["S"], settings.median_window).max(initial=0.0) for ep in episodes
-        )),
+        "median_residual": settings.residual_multiplier
+        * float(
+            max(
+                median_residual(ep["S"], settings.median_window).max(initial=0.0) for ep in episodes
+            )
+        ),
     }

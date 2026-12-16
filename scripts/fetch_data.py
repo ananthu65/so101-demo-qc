@@ -4,6 +4,7 @@ import argparse
 import json
 from pathlib import Path
 from tempfile import NamedTemporaryFile
+from typing import Any
 
 import requests
 from requests.adapters import HTTPAdapter
@@ -16,7 +17,7 @@ EXPECTED_ROWS = 11_939
 DEFAULT_OUT = Path("data/pages")
 
 
-def validate_page(page: dict, offset: int) -> None:
+def validate_page(page: dict[str, Any], offset: int) -> None:
     """Check the expected split size, page length and absolute row indices."""
     if page["num_rows_total"] != EXPECTED_ROWS:
         raise ValueError(f"expected {EXPECTED_ROWS} total rows, got {page['num_rows_total']}")
@@ -26,7 +27,7 @@ def validate_page(page: dict, offset: int) -> None:
         raise ValueError(f"missing or out-of-order rows at offset {offset}")
 
 
-def write_page(path: Path, page: dict) -> None:
+def write_page(path: Path, page: dict[str, Any]) -> None:
     """Replace a page atomically so an interrupted fetch can resume safely."""
     with NamedTemporaryFile(dir=path.parent, delete=False, mode="w", encoding="utf-8") as file:
         temporary = Path(file.name)

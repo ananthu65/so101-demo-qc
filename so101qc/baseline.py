@@ -12,10 +12,18 @@ def ep_features(S: JointArray, A: JointArray) -> JointArray:
     """Summarize episode length, arm motion, gripper readings and tracking error."""
     speed = arm_speed(S)
     gripper = S[:, 5]
-    return np.array([
-        len(S) / FPS, speed.mean(), speed.max(), speed.std(), gripper.mean(),
-        gripper.max(), (speed < 0.05).mean(), np.abs(S - A).mean(),
-    ])
+    return np.array(
+        [
+            len(S) / FPS,
+            speed.mean(),
+            speed.max(),
+            speed.std(),
+            gripper.mean(),
+            gripper.max(),
+            (speed < 0.05).mean(),
+            np.abs(S - A).mean(),
+        ]
+    )
 
 
 def baseline_scores(
@@ -29,4 +37,4 @@ def baseline_scores(
     model.fit((training - mean) / scale)
     features = np.array([ep_features(ep["S"], ep["A"]) for ep in [*clean, *faulty]])
     scores = -model.score_samples((features - mean) / scale)
-    return scores[:len(clean)], scores[len(clean):]
+    return scores[: len(clean)], scores[len(clean) :]

@@ -47,11 +47,14 @@ def audit_episodes(episodes: list[Episode], thr: Thresholds, settings: Settings)
     for ep in episodes:
         _, flags, labels = check(ep["S"], ep["A"], thr, settings)
         if flags:
-            audit.append({
-                "episode": ep["id"], "seconds": round(len(ep["S"]) / FPS, 1),
-                "phases": " > ".join(labels),
-                "flags": [(kind, round(time, 1), reason) for kind, time, reason in flags],
-            })
+            audit.append(
+                {
+                    "episode": ep["id"],
+                    "seconds": round(len(ep["S"]) / FPS, 1),
+                    "phases": " > ".join(labels),
+                    "flags": [(kind, round(time, 1), reason) for kind, time, reason in flags],
+                }
+            )
         segments = runs(symbols(ep["S"], ep["A"], settings))
         if [SYM[label] for label, _, _ in segments] == CANONICAL:
             canonical += 1
@@ -62,7 +65,8 @@ def audit_episodes(episodes: list[Episode], thr: Thresholds, settings: Settings)
         "canonical_parse": canonical,
         "phase_seconds_mean_sd": {
             name: [round(float(np.mean(values)), 2), round(float(np.std(values)), 2)]
-            if values else None
+            if values
+            else None
             for name, values in durations.items()
         },
         "flagged": audit,
@@ -70,7 +74,11 @@ def audit_episodes(episodes: list[Episode], thr: Thresholds, settings: Settings)
 
 
 def evaluate(
-    episodes: list[Episode], nrows: int, *, settings: Settings = DEFAULT_SETTINGS, synthetic: bool = False
+    episodes: list[Episode],
+    nrows: int,
+    *,
+    settings: Settings = DEFAULT_SETTINGS,
+    synthetic: bool = False,
 ) -> Evaluation:
     """Run the seed-fixed pilot experiment and collect reproducible summaries."""
     calib, clean = split_episodes(episodes)
@@ -88,8 +96,11 @@ def evaluate(
     cut = float(np.quantile(clean_scores, 1 - budget))
     per_fault = {}
     for kind in FAULTS:
-        trials = [(ep, flags, score) for ep, flags, score in zip(faulty, fault_flags, fault_scores)
-                  if ep["kind"] == kind]
+        trials = [
+            (ep, flags, score)
+            for ep, flags, score in zip(faulty, fault_flags, fault_scores, strict=True)
+            if ep["kind"] == kind
+        ]
         errors = []
         for ep, flags, _ in trials:
             match = next((time for label, time, _ in flags if label == kind), None)
@@ -141,8 +152,12 @@ def compare_glitch_detectors(
         clean_flags = [check(ep["S"], ep["A"], thr, selected)[1] for ep in clean]
         fault_flags = [check(ep["S"], ep["A"], thr, selected)[1] for ep in glitch_trials]
         detectors[method] = {
-            "glitches_found": sum(any(label == "glitch" for label, _, _ in flags) for flags in fault_flags),
-            "glitch_alarms_on_clean": sum(any(label == "glitch" for label, _, _ in flags) for flags in clean_flags),
+            "glitches_found": sum(
+                any(label == "glitch" for label, _, _ in flags) for flags in fault_flags
+            ),
+            "glitch_alarms_on_clean": sum(
+                any(label == "glitch" for label, _, _ in flags) for flags in clean_flags
+            ),
             "any_alarms_on_clean": sum(map(bool, clean_flags)),
         }
     return {

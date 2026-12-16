@@ -14,9 +14,7 @@ SymbolArray = NDArray[np.int_]
 Run = tuple[int, int, int]
 
 
-def symbols(
-    S: JointArray, A: JointArray, settings: Settings = DEFAULT_SETTINGS
-) -> SymbolArray:
+def symbols(S: JointArray, A: JointArray, settings: Settings = DEFAULT_SETTINGS) -> SymbolArray:
     """Classify each frame and smooth brief flickers, retaining short releases."""
     return clean_runs(classify_gripper(S[:, 5], A[:, 5], settings), min_runs(settings))
 

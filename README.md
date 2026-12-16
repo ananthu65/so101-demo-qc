@@ -59,17 +59,26 @@ The sweep changes the commanded opening and gripper gap cutoffs while reusing th
 
 The original smoothing erased some quick release commands and incorrectly flagged drops. Allowing shorter OPEN runs kept those releases visible to the grammar.
 
-The pilot’s jump detector found **12 of 25** glitches. The default median-residual detector found **25 of 25** on the same trials. Neither method emitted a glitch flag on the unmodified holdouts. This improvement is specific to the injected, brief joint spikes. The [results](outputs/results.json) record both methods, and setting `glitch_method: jump` in YAML selects the pilot rule.
+The pilot’s jump detector found **12 of 25** glitches. The default median-residual detector found **25 of 25** on the same trials. Both methods recorded zero glitch flags on the unmodified holdouts. This improvement is specific to the injected, brief joint spikes. The [results](outputs/results.json) record both methods, and setting `glitch_method: jump` in YAML selects the pilot rule.
 
 ## Streaming replay
 
-Run python run.py --stream for held-out streaming results or add --episode 33 to see a recording’s alerts. The online checker consumes frames in order, confirms symbols as their runs grow and emits the first alert of each type. Its median filter waits for nearby frames, and incomplete recordings can be flagged when the stream ends.
+Run `python run.py --stream` for held-out streaming results or add `--episode 33` to see a recording’s alerts. The online checker consumes frames in order, confirms symbols as their runs grow and emits the first alert of each type. Its median filter waits for nearby frames, and incomplete recordings can be flagged when the stream ends.
 
 It detected **144 of 150** injected faults by type at or after their onset and flagged **1 of 25** unmodified holdouts. Median alert delay was **0.1 s** for detected glitches. The [results report](outputs/results.md) gives delays by fault type and counts alerts emitted before the injected onset separately.
 
 ## Limits
 
 Injected faults are cleaner than real failures. This study covers one task on one robot, and the dataset has no human-labeled real failures. The unmodified recordings are treated as clean for the test, so a counted false alarm can still be worth reviewing.
+
+## Development
+
+```sh
+pip install -r requirements-dev.txt
+python -m pytest -q
+python -m ruff check .
+python -m ruff format --check .
+```
 
 ## Dataset credit
 

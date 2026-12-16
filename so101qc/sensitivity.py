@@ -25,10 +25,15 @@ def sweep_thresholds(
         for opened in opens:
             point = replace(settings, hold_gap=gap, open_cmd=opened)
             thr = calibrate(calibration, point)
-            recall_row.append(sum(
-                any(label == ep["kind"] for label, _, _ in check(ep["S"], ep["A"], thr, point)[1])
-                for ep in faulty
-            ))
+            recall_row.append(
+                sum(
+                    any(
+                        label == ep["kind"]
+                        for label, _, _ in check(ep["S"], ep["A"], thr, point)[1]
+                    )
+                    for ep in faulty
+                )
+            )
             alarm_row.append(sum(bool(check(ep["S"], ep["A"], thr, point)[1]) for ep in clean))
         right_labels.append(recall_row)
         alarms.append(alarm_row)

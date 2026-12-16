@@ -3,6 +3,7 @@
 from dataclasses import dataclass, fields, replace
 from math import isfinite
 from pathlib import Path
+from typing import Any
 
 import yaml
 
@@ -44,12 +45,14 @@ class Settings:
         if not 0 <= self.still_percentile <= 100:
             raise ValueError("still_percentile must be between 0 and 100")
         if self.hold_gap < 0 or self.pause_margin_s < 0 or self.jump_multiplier <= 0:
-            raise ValueError("hold_gap and pause_margin_s must be nonnegative; jump_multiplier must be positive")
+            raise ValueError(
+                "hold_gap and pause_margin_s must be nonnegative; jump_multiplier must be positive"
+            )
         if self.residual_multiplier <= 0:
             raise ValueError("residual_multiplier must be positive")
 
 
-def read_mapping(path: Path) -> dict:
+def read_mapping(path: Path) -> dict[str, Any]:
     """Load a YAML mapping with only known setting names."""
     try:
         values = yaml.safe_load(path.read_text(encoding="utf-8"))

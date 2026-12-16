@@ -43,7 +43,9 @@ def main() -> None:
                 print("Streaming alerts (emitted time, estimated event time):")
                 events = list(replay(selected, thr, settings))
                 for event in events:
-                    print(f"  {event.emitted_s:6.2f} s, {event.onset_s:6.2f} s  {event.kind}: {event.reason}")
+                    print(
+                        f"  {event.emitted_s:6.2f} s, {event.onset_s:6.2f} s  {event.kind}: {event.reason}"
+                    )
                 if not events:
                     print("  No alerts.")
             return
@@ -59,7 +61,9 @@ def main() -> None:
     detected = sum(fault["rules_right_type"] for fault in test["per_fault"].values())
     total = sum(fault["n"] for fault in test["per_fault"].values())
     print(f"Correctly labeled faults: {detected} / {total}")
-    print(f"Unmodified holdouts flagged: {test['false_alarms_on_clean']} / {test['heldout_clean_episodes']}")
+    print(
+        f"Unmodified holdouts flagged: {test['false_alarms_on_clean']} / {test['heldout_clean_episodes']}"
+    )
     audit = evaluation.results["real_audit"]
     print(f"Canonical: {audit['canonical_parse']} / {audit['episodes']}")
     if args.stream:
@@ -67,8 +71,10 @@ def main() -> None:
         print(f"Streaming detections: {stream['detected']} / {stream['faulty_trials']}")
         for kind, summary in stream["per_fault"].items():
             delay = summary["median_delay_s"]
-            print(f"  {kind}: {summary['detected']} / {summary['n']}, median delay "
-                  + (f"{delay:.3f} s" if delay is not None else "unavailable"))
+            print(
+                f"  {kind}: {summary['detected']} / {summary['n']}, median delay "
+                + (f"{delay:.3f} s" if delay is not None else "unavailable")
+            )
 
 
 if __name__ == "__main__":

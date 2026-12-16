@@ -26,16 +26,29 @@ def window_features(ep: Episode) -> JointArray:
     windows = []
     for start in starts:
         span = slice(start, start + WINDOW)
-        windows.append(np.concatenate((
-            state[span].mean(axis=0), state[span].std(axis=0),
-            gap[span].mean(axis=0), np.abs(gap[span]).max(axis=0),
-            speed[span].mean(axis=0), speed[span].max(axis=0),
-        )))
+        windows.append(
+            np.concatenate(
+                (
+                    state[span].mean(axis=0),
+                    state[span].std(axis=0),
+                    gap[span].mean(axis=0),
+                    np.abs(gap[span]).max(axis=0),
+                    speed[span].mean(axis=0),
+                    speed[span].max(axis=0),
+                )
+            )
+        )
     stats = np.array(windows)
-    return np.concatenate((
-        [len(state) / FPS], stats.mean(axis=0), stats.max(axis=0), stats.std(axis=0),
-        stats[0], stats[-1],
-    ))
+    return np.concatenate(
+        (
+            [len(state) / FPS],
+            stats.mean(axis=0),
+            stats.max(axis=0),
+            stats.std(axis=0),
+            stats[0],
+            stats[-1],
+        )
+    )
 
 
 def learned_results(
@@ -43,7 +56,9 @@ def learned_results(
 ) -> dict:
     """Fit on even episodes and their variants, then predict the odd holdout labels."""
     rng = np.random.default_rng(2)
-    training_faults = [inject(ep, kind, rng) for ep in calibration if can_inject(ep) for kind in FAULTS]
+    training_faults = [
+        inject(ep, kind, rng) for ep in calibration if can_inject(ep) for kind in FAULTS
+    ]
     if not training_faults:
         return {
             "available": False,
@@ -54,7 +69,7 @@ def learned_results(
     model = make_pipeline(StandardScaler(), LogisticRegression(max_iter=2000, random_state=0))
     model.fit(training, labels)
     predictions = model.predict(np.array([window_features(ep) for ep in [*clean, *faulty]]))
-    clean_predictions, fault_predictions = predictions[:len(clean)], predictions[len(clean):]
+    clean_predictions, fault_predictions = predictions[: len(clean)], predictions[len(clean) :]
     per_fault = {}
     for kind in FAULTS:
         mask = np.array([ep["kind"] == kind for ep in faulty])

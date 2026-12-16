@@ -3,7 +3,7 @@
 import numpy as np
 
 from .data import Episode
-from .symbols import FPS, HOLD, OPEN, JointArray, runs, symbols
+from .symbols import FPS, HOLD, OPEN, runs, symbols
 
 FAULTS = ("missed_grasp", "drop", "regrasp", "pause", "glitch", "incomplete")
 
@@ -13,11 +13,6 @@ class FaultyEpisode(Episode):
 
     kind: str
     onset: float
-
-
-def hold_run(S: JointArray, A: JointArray) -> tuple[int, int] | None:
-    """Return the bounds of the first holding phase, if any."""
-    return next(((start, end) for label, start, end in runs(symbols(S, A)) if label == HOLD), None)
 
 
 def can_inject(ep: Episode) -> bool:
@@ -52,20 +47,20 @@ def inject(ep: Episode, kind: str, rng: np.random.Generator) -> FaultyEpisode:
         opened, closed = opens[0]
         length = min(20, closed - opened)
         reopen = slice(opened, opened + length)
-        added_s = np.repeat(S[middle:middle + 1], length, axis=0)
-        added_a = np.repeat(A[middle:middle + 1], length, axis=0)
+        added_s = np.repeat(S[middle : middle + 1], length, axis=0)
+        added_a = np.repeat(A[middle : middle + 1], length, axis=0)
         added_s[:, 5], added_a[:, 5] = S[reopen, 5], A[reopen, 5]
         S = np.concatenate((S[:middle], added_s, S[middle:]))
         A = np.concatenate((A[:middle], added_a, A[middle:]))
         onset = middle + length
     elif kind == "pause":
         onset = int(rng.integers(opens[0][0] + 15, opens[-1][1] - 15))
-        S = np.concatenate((S[:onset], np.repeat(S[onset:onset + 1], 2 * FPS, 0), S[onset:]))
-        A = np.concatenate((A[:onset], np.repeat(A[onset:onset + 1], 2 * FPS, 0), A[onset:]))
+        S = np.concatenate((S[:onset], np.repeat(S[onset : onset + 1], 2 * FPS, 0), S[onset:]))
+        A = np.concatenate((A[:onset], np.repeat(A[onset : onset + 1], 2 * FPS, 0), A[onset:]))
     elif kind == "glitch":
         onset = int(rng.integers(opens[0][0] + 15, opens[-1][1] - 15))
         joint = int(rng.integers(0, 5))
-        S[onset:onset + 3, joint] += 25.0
+        S[onset : onset + 3, joint] += 25.0
     elif kind == "incomplete":
         onset = (start + end) // 2
         S, A = S[:onset], A[:onset]

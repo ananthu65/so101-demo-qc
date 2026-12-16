@@ -22,8 +22,10 @@ def timeline(
 ) -> None:
     """Plot gripper readings, symbols and flags for one or more episodes."""
     plt.switch_backend("Agg")
-    fig, axes = plt.subplots(len(panels), 1, figsize=(8, 2.2 * len(panels)), sharex=True, squeeze=False)
-    for ax, (ep, title) in zip(axes[:, 0], panels):
+    fig, axes = plt.subplots(
+        len(panels), 1, figsize=(8, 2.2 * len(panels)), sharex=True, squeeze=False
+    )
+    for ax, (ep, title) in zip(axes[:, 0], panels, strict=True):
         S, A = ep["S"], ep["A"]
         times = np.arange(len(S)) / FPS
         for label, start, end in runs(symbols(S, A, settings)):
@@ -33,15 +35,24 @@ def timeline(
         _, flags, _ = check(S, A, thr, settings)
         for kind, time, _ in flags:
             ax.axvline(time, color="#a51616", lw=1)
-            ax.annotate(kind, (time, 0.8), xycoords=("data", "axes fraction"),
-                        xytext=(4, 0), textcoords="offset points", color="#a51616", fontsize=8)
+            ax.annotate(
+                kind,
+                (time, 0.8),
+                xycoords=("data", "axes fraction"),
+                xytext=(4, 0),
+                textcoords="offset points",
+                color="#a51616",
+                fontsize=8,
+            )
         ax.set_title(title, fontsize=10)
         ax.set_ylabel("Gripper")
     handles = [Patch(color=COLORS[label], label=name) for label, name in SYM.items()]
-    handles.extend([
-        Line2D([], [], color="black", label="Measured"),
-        Line2D([], [], color="#555555", ls="--", label="Commanded"),
-    ])
+    handles.extend(
+        [
+            Line2D([], [], color="black", label="Measured"),
+            Line2D([], [], color="#555555", ls="--", label="Commanded"),
+        ]
+    )
     fig.legend(handles=handles, loc="upper center", fontsize=8, ncols=5, frameon=False)
     axes[-1, 0].set_xlabel("Time (s)")
     fig.tight_layout(rect=(0, 0, 1, 0.92))
@@ -84,16 +95,28 @@ def plot_confusion(evaluation: Evaluation, path: Path) -> None:
     shares = np.array(confusion["row_fraction"])
     fig, ax = plt.subplots(figsize=(11, 6.2))
     matrix = ax.imshow(shares, cmap="Blues", vmin=0, vmax=1, aspect="auto")
-    ax.set_xticks(np.arange(shares.shape[1]), [name.replace("_", "\n") for name in confusion["predicted_labels"]])
-    ax.set_yticks(np.arange(shares.shape[0]), [name.replace("_", " ") for name in confusion["true_labels"]])
+    ax.set_xticks(
+        np.arange(shares.shape[1]),
+        [name.replace("_", "\n") for name in confusion["predicted_labels"]],
+    )
+    ax.set_yticks(
+        np.arange(shares.shape[0]), [name.replace("_", " ") for name in confusion["true_labels"]]
+    )
     ax.set_xlabel("Flags emitted by the rules")
     ax.set_ylabel("Injected fault or unmodified episode")
     ax.set_title("Fraction of trials by label (95% episode-bootstrap intervals)")
     for (row, col), share in np.ndenumerate(shares):
         lower, upper = confusion["cell_cis"][row][col]
         if upper > 0:
-            ax.text(col, row, f"{share:.0%}\n[{lower:.0%}, {upper:.0%}]", ha="center",
-                    va="center", color="white" if share > 0.55 else "#14273d", fontsize=8)
+            ax.text(
+                col,
+                row,
+                f"{share:.0%}\n[{lower:.0%}, {upper:.0%}]",
+                ha="center",
+                va="center",
+                color="white" if share > 0.55 else "#14273d",
+                fontsize=8,
+            )
     fig.colorbar(matrix, ax=ax, shrink=0.8, label="Trial share within true label")
     fig.tight_layout()
     fig.savefig(path, dpi=180)
@@ -108,7 +131,7 @@ def plot_sensitivity(evaluation: Evaluation, path: Path) -> None:
         ("Unmodified holdouts flagged", "false_alarms", "clean_trials", "Oranges"),
     ]
     fig, axes = plt.subplots(1, 2, figsize=(10, 3.9), sharey=True)
-    for ax, (title, metric, denominator, palette) in zip(axes, axes_data):
+    for ax, (title, metric, denominator, palette) in zip(axes, axes_data, strict=True):
         fractions = np.array(sweep[metric]) / sweep[denominator]
         vmax = max(float(fractions.max()), 0.01)
         chart = ax.imshow(fractions, cmap=palette, vmin=0, vmax=vmax, origin="lower", aspect="auto")
@@ -118,11 +141,20 @@ def plot_sensitivity(evaluation: Evaluation, path: Path) -> None:
         ax.set_title(title)
         row_ref = sweep["hold_gap"].index(sweep["reference_hold_gap"])
         col_ref = sweep["open_cmd"].index(sweep["reference_open_cmd"])
-        ax.add_patch(plt.Rectangle((col_ref - 0.49, row_ref - 0.49), 0.98, 0.98,
-                                   fill=False, edgecolor="#1e6864", lw=2))
+        ax.add_patch(
+            plt.Rectangle(
+                (col_ref - 0.49, row_ref - 0.49), 0.98, 0.98, fill=False, edgecolor="#1e6864", lw=2
+            )
+        )
         for (row, col), value in np.ndenumerate(fractions):
-            ax.text(col, row, f"{value:.0%}", ha="center", va="center",
-                    color="white" if value > 0.58 * vmax else "#14273d")
+            ax.text(
+                col,
+                row,
+                f"{value:.0%}",
+                ha="center",
+                va="center",
+                color="white" if value > 0.58 * vmax else "#14273d",
+            )
         fig.colorbar(chart, ax=ax, label="Trial share")
     axes[0].set_ylabel("HOLD_GAP")
     fig.tight_layout()
