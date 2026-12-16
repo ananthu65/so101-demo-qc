@@ -1,0 +1,35 @@
+"""Run the SO-101 demonstration audit and held-out fault experiment."""
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+
+def main() -> None:
+    """Read command-line options and run the requested evaluation."""
+    if sys.flags.isolated:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from so101qc.data import load
+    from so101qc.evaluate import evaluate
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--data", type=Path, default=Path("data/pages"))
+    parser.add_argument("--out", type=Path, default=Path("outputs"))
+    parser.add_argument("--synthetic", action="store_true", help="label a smoke-test sample")
+    args = parser.parse_args()
+    try:
+        episodes, rows = load(args.data)
+        evaluation = evaluate(episodes, rows, synthetic=args.synthetic)
+        args.out.mkdir(parents=True, exist_ok=True)
+        summary = json.dumps(evaluation.results, indent=2, allow_nan=False) + "\n"
+        (args.out / "results.json").write_text(summary, encoding="utf-8")
+    except (OSError, ValueError, KeyError) as exc:
+        parser.exit(1, f"Evaluation failed: {exc}\n")
+    print(json.dumps(evaluation.results["fault_test"], indent=2))
+    audit = evaluation.results["real_audit"]
+    print(f"Canonical: {audit['canonical_parse']} / {audit['episodes']}")
+
+
+if __name__ == "__main__":
+    main()
