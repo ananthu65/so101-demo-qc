@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+      - run: python -m pip install -r requirements-dev.txt
+      - run: python -m pytest -q
+      - name: Run on synthetic demonstrations
+        run: |
+          python -I run.py --data tests/sample/pages --out "${{ runner.temp }}/qc-smoke" --synthetic
+          python -c "import json, sys; from pathlib import Path; result = json.loads(Path(sys.argv[1]).read_text()); assert result['real_audit']['canonical_parse'] == 2; assert all(row['n'] == 1 for row in result['fault_test']['per_fault'].values())" "${{ runner.temp }}/qc-smoke/results.json"
