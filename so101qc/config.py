@@ -22,12 +22,21 @@ class Settings:
     still_percentile: float
     pause_margin_s: float
     jump_multiplier: float
+    glitch_method: str
+    median_window: int
+    residual_multiplier: float
 
     def __post_init__(self) -> None:
         """Reject invalid limits before evaluating episodes."""
         for field in fields(self):
             value = getattr(self, field.name)
-            if field.name.startswith("min_"):
+            if field.name == "glitch_method":
+                if value not in ("jump", "median_residual"):
+                    raise ValueError("glitch_method must be jump or median_residual")
+            elif field.name == "median_window":
+                if type(value) is not int or value < 3 or value % 2 == 0:
+                    raise ValueError("median_window must be an odd integer of at least three")
+            elif field.name.startswith("min_"):
                 if type(value) is not int or value < 1:
                     raise ValueError(f"{field.name} must be a positive integer")
             elif type(value) not in (float, int) or not isfinite(value):
@@ -36,6 +45,8 @@ class Settings:
             raise ValueError("still_percentile must be between 0 and 100")
         if self.hold_gap < 0 or self.pause_margin_s < 0 or self.jump_multiplier <= 0:
             raise ValueError("hold_gap and pause_margin_s must be nonnegative; jump_multiplier must be positive")
+        if self.residual_multiplier <= 0:
+            raise ValueError("residual_multiplier must be positive")
 
 
 def read_mapping(path: Path) -> dict:

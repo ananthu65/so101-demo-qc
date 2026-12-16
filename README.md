@@ -6,7 +6,7 @@ This CPU-only checker audits teleoperated pick-and-place demonstrations before t
 
 When a closed command leaves a gap between the commanded and measured gripper positions, an object may be blocking the fingers. The checker uses that gap to infer a hold from joint telemetry alone, so it needs no camera.
 
-Each frame becomes **EMPTY**, **OPEN**, or **HOLD**. After smoothing brief flickers, the expected sequence is `EMPTY → OPEN → HOLD → OPEN → EMPTY` (rest, reach, hold, release, return). A transition from HOLD to EMPTY without an OPEN command signals a possible drop. Motion thresholds flag unusually long pauses and abrupt joint jumps.
+Each frame becomes **EMPTY**, **OPEN**, or **HOLD**. After smoothing brief flickers, the expected sequence is `EMPTY → OPEN → HOLD → OPEN → EMPTY` (rest, reach, hold, release, return). A transition from HOLD to EMPTY without an OPEN command signals a possible drop. Motion thresholds flag unusually long pauses and single-joint spikes relative to a local median.
 
 ## Quick start
 
@@ -24,7 +24,7 @@ Use `python scripts/fetch_data.py --resume` to reuse valid cached pages. The run
 
 The canonical sequence occurred in **48 of 50** recordings. Motion thresholds were fitted on the even-numbered episodes. Faults were injected into copies of the odd-numbered episodes, and the unmodified versions served as clean holdouts for false-alarm accounting.
 
-The rules assigned the correct label to **132 of 150** injected faults. Isolation Forest flagged **34 of 150** as anomalous. The Isolation Forest cutoff was chosen to match the rules’ false-alarm count on the unmodified holdouts, and each flagged **1 of 25**. The rules predict a fault type, while Isolation Forest produces a generic anomaly score.
+The rules assigned the correct label to **145 of 150** injected faults. Isolation Forest flagged **34 of 150** as anomalous. The Isolation Forest cutoff was chosen to match the rules’ false-alarm count on the unmodified holdouts, and each flagged **1 of 25**. The rules predict a fault type, while Isolation Forest produces a generic anomaly score.
 
 | Injected fault | Rules, correct label | Isolation Forest, any flag |
 | --- | ---: | ---: |
@@ -32,7 +32,7 @@ The rules assigned the correct label to **132 of 150** injected faults. Isolatio
 | Drop | 25/25 | 0/25 |
 | Regrasp | 20/25 | 3/25 |
 | Pause | 25/25 | 13/25 |
-| Glitch | 12/25 | 9/25 |
+| Glitch | 25/25 | 9/25 |
 | Incomplete | 25/25 | 7/25 |
 
 ![Gripper commands and measurements in an unmodified demonstration and its injected-drop variant](outputs/fig_timeline.png)
@@ -52,6 +52,8 @@ The sweep changes the commanded opening and gripper gap cutoffs while reusing th
 ## What changed after the first pilot
 
 The original smoothing erased some quick release commands and incorrectly flagged drops. Allowing shorter OPEN runs kept those releases visible to the grammar.
+
+The pilot’s jump detector found **12 of 25** glitches. The default median-residual detector found **25 of 25** on the same trials. Neither method emitted a glitch flag on the unmodified holdouts. This improvement is specific to the injected, brief joint spikes. The [results](outputs/results.json) record both methods, and setting `glitch_method: jump` in YAML selects the pilot rule.
 
 ## Limits
 

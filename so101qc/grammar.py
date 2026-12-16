@@ -7,6 +7,7 @@ from numpy.typing import NDArray
 
 from .config import DEFAULT_SETTINGS, Settings
 from .data import Episode
+from .glitch import median_residual
 from .symbols import EMPTY, FPS, HOLD, OPEN, SYM, JointArray, arm_speed, runs, symbols
 
 CANONICAL = ["EMPTY", "OPEN", "HOLD", "OPEN", "EMPTY"]
@@ -20,6 +21,7 @@ class Thresholds(TypedDict):
     still_speed: float
     pause_s: float
     jump: float
+    median_residual: float
 
 
 def longest_still(still: NDArray[np.bool_]) -> tuple[int, int]:
@@ -73,13 +75,15 @@ def check(
                 ("pause", (start + offset) / FPS,
                  f"arm still for {length / FPS:.1f} s in the middle of the task")
             )
-        if len(speed) > 1:
-            peak = int(np.argmax(speed[1:])) + 1
-            if speed[peak] > thr["jump"]:
-                flags.append(
-                    ("glitch", peak / FPS,
-                     f"joint jump of {speed[peak]:.0f} units in one frame (teleop glitch?)")
-                )
+        scores = speed if settings.glitch_method == "jump" else median_residual(S, settings.median_window)
+        peak = int(np.argmax(scores))
+        score = scores[peak]
+        if score > thr[settings.glitch_method]:
+            if settings.glitch_method == "jump":
+                reason = f"joint jump of {score:.0f} units in one frame (teleop glitch?)"
+            else:
+                reason = f"joint reading deviates {score:.1f} units from its local median"
+            flags.append(("glitch", peak / FPS, reason))
     if segments and segments[-1][0] != EMPTY:
         last = SYM[segments[-1][0]]
         flags.append(("incomplete", len(S) / FPS, f"episode ends in {last}, not back at rest"))
@@ -107,4 +111,7 @@ def calibrate(episodes: list[Episode], settings: Settings = DEFAULT_SETTINGS) ->
         "still_speed": still_speed,
         "pause_s": max(still_runs, default=0.0) + settings.pause_margin_s,
         "jump": settings.jump_multiplier * float(max(speed.max(initial=0.0) for speed in speeds)),
+        "median_residual": settings.residual_multiplier * float(max(
+            median_residual(ep["S"], settings.median_window).max(initial=0.0) for ep in episodes
+        )),
     }

@@ -24,7 +24,7 @@ Rules flagged 1/25 unmodified holdouts. Isolation Forest flagged 1.
 | drop | 25 | 25 | 25 | 0.0 | 0 |
 | regrasp | 25 | 20 | 20 | 0.0 | 3 |
 | pause | 25 | 25 | 25 | 0.03 | 13 |
-| glitch | 25 | 13 | 12 | 0.0 | 9 |
+| glitch | 25 | 25 | 25 | 0.0 | 9 |
 | incomplete | 25 | 25 | 25 | 0.0 | 7 |
 
 Isolation Forest on 8 episode statistics. The strict score cutoff uses a quantile of clean holdout scores, targeting the rules' false-alarm rate with a minimum budget of one episode. Ties can reduce the observed rate.
@@ -39,8 +39,13 @@ Precision includes flags from every trial, including unmodified holdouts. Interv
 | drop | 100.0% [100.0%, 100.0%] | 100.0% [100.0%, 100.0%] |
 | regrasp | 100.0% [100.0%, 100.0%] | 80.0% [64.0%, 96.0%] |
 | pause | 80.7% [58.1%, 100.0%] | 100.0% [100.0%, 100.0%] |
-| glitch | 100.0% [100.0%, 100.0%] | 48.0% [28.0%, 68.0%] |
+| glitch | 100.0% [100.0%, 100.0%] | 100.0% [100.0%, 100.0%] |
 | incomplete | 100.0% [100.0%, 100.0%] | 100.0% [100.0%, 100.0%] |
+
+### Glitch detector comparison
+
+The pilot jump rule correctly flagged 12/25 injected glitches. The median residual flagged 25/25.
+On 25 unmodified holdouts, the jump rule emitted 0 glitch alarms and the median residual emitted 0.
 
 [Confusion matrix](fig_confusion.png)
 

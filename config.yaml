@@ -10,3 +10,8 @@ min_hold: 9
 still_percentile: 10.0
 pause_margin_s: 0.3
 jump_multiplier: 1.5
+
+# Centered median residual for brief joint spikes. Use jump for the pilot detector.
+glitch_method: median_residual
+median_window: 7
+residual_multiplier: 1.5

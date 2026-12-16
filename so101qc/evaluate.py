@@ -1,6 +1,6 @@
 """Calibrate on even episodes and evaluate against injected odd-episode faults."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import numpy as np
 
@@ -108,6 +108,7 @@ def evaluate(
         "calibration_episodes": len(calib),
         "thresholds_from_even_episodes": {name: round(value, 3) for name, value in thr.items()},
         "real_audit": audit_episodes(episodes, thr, settings),
+        "glitch_comparison": compare_glitch_detectors(clean, faulty, thr, settings),
         "threshold_sensitivity": sweep_thresholds(calib, clean, faulty, settings),
         "fault_test": {
             "heldout_clean_episodes": len(clean),
@@ -123,3 +124,27 @@ def evaluate(
         },
     }
     return Evaluation(results, thr, settings, clean, faulty, clean_flags, fault_flags)
+
+
+def compare_glitch_detectors(
+    clean: list[Episode], faulty: list[FaultyEpisode], thr: Thresholds, settings: Settings
+) -> dict:
+    """Compare the pilot jump score and centered median residual on identical cases."""
+    glitch_trials = [ep for ep in faulty if ep["kind"] == "glitch"]
+    detectors = {}
+    for method in ("jump", "median_residual"):
+        selected = replace(settings, glitch_method=method)
+        clean_flags = [check(ep["S"], ep["A"], thr, selected)[1] for ep in clean]
+        fault_flags = [check(ep["S"], ep["A"], thr, selected)[1] for ep in glitch_trials]
+        detectors[method] = {
+            "glitches_found": sum(any(label == "glitch" for label, _, _ in flags) for flags in fault_flags),
+            "glitch_alarms_on_clean": sum(any(label == "glitch" for label, _, _ in flags) for flags in clean_flags),
+            "any_alarms_on_clean": sum(map(bool, clean_flags)),
+        }
+    return {
+        "selected": settings.glitch_method,
+        "glitch_trials": len(glitch_trials),
+        "clean_trials": len(clean),
+        "median_window_frames": settings.median_window,
+        "detectors": detectors,
+    }

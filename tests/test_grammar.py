@@ -7,7 +7,7 @@ from so101qc.grammar import CANONICAL, check
 from so101qc.symbols import FPS, symbols
 
 GRIPPER = {"EMPTY": (1, 1), "OPEN": (20, 20), "HOLD": (7, 1)}
-THRESHOLDS = {"still_speed": 0.1, "pause_s": 10.0, "jump": 100.0}
+THRESHOLDS = {"still_speed": 0.1, "pause_s": 10.0, "jump": 100.0, "median_residual": 100.0}
 
 
 def gripper_sequence(*segments):

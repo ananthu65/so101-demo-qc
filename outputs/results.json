@@ -6,7 +6,8 @@
   "thresholds_from_even_episodes": {
     "still_speed": 0.24,
     "pause_s": 0.967,
-    "jump": 29.107
+    "jump": 29.107,
+    "median_residual": 2.994
   },
   "real_audit": {
     "episodes": 50,
@@ -57,6 +58,24 @@
       }
     ]
   },
+  "glitch_comparison": {
+    "selected": "median_residual",
+    "glitch_trials": 25,
+    "clean_trials": 25,
+    "median_window_frames": 7,
+    "detectors": {
+      "jump": {
+        "glitches_found": 12,
+        "glitch_alarms_on_clean": 0,
+        "any_alarms_on_clean": 1
+      },
+      "median_residual": {
+        "glitches_found": 25,
+        "glitch_alarms_on_clean": 0,
+        "any_alarms_on_clean": 1
+      }
+    }
+  },
   "threshold_sensitivity": {
     "open_cmd": [
       3.0,
@@ -78,39 +97,39 @@
     "clean_trials": 25,
     "correct_labels": [
       [
-        132,
-        132,
-        132,
-        131,
-        131
+        145,
+        145,
+        145,
+        144,
+        144
       ],
       [
-        132,
-        132,
-        132,
-        131,
-        131
+        145,
+        145,
+        145,
+        144,
+        144
       ],
       [
-        132,
-        132,
-        132,
-        131,
-        131
+        145,
+        145,
+        145,
+        144,
+        144
       ],
       [
-        132,
-        132,
-        132,
-        131,
-        131
+        145,
+        145,
+        145,
+        144,
+        144
       ],
       [
-        132,
-        132,
-        132,
-        131,
-        131
+        145,
+        145,
+        145,
+        144,
+        144
       ]
     ],
     "false_alarms": [
@@ -185,8 +204,8 @@
       },
       "glitch": {
         "n": 25,
-        "rules_detected": 13,
-        "rules_right_type": 12,
+        "rules_detected": 25,
+        "rules_right_type": 25,
         "rules_median_onset_err_s": 0.0,
         "baseline_detected": 9
       },
@@ -257,10 +276,10 @@
             1.0,
             1.0
           ],
-          "recall": 0.48,
+          "recall": 1.0,
           "recall_ci": [
-            0.28,
-            0.68
+            1.0,
+            1.0
           ]
         },
         "incomplete": {
@@ -338,14 +357,14 @@
             0.0
           ],
           [
-            0.02,
+            0.0133,
             0.0,
             0.0,
-            0.02,
-            0.48,
+            0.0133,
+            0.9733,
             0.0,
             0.0,
-            0.48
+            0.0
           ],
           [
             0.0133,
@@ -508,7 +527,7 @@
           [
             [
               0.0,
-              0.06
+              0.04
             ],
             [
               0.0,
@@ -520,11 +539,15 @@
             ],
             [
               0.0,
-              0.06
+              0.04
             ],
             [
-              0.28,
-              0.68
+              0.92,
+              1.0
+            ],
+            [
+              0.0,
+              0.0
             ],
             [
               0.0,
@@ -533,10 +556,6 @@
             [
               0.0,
               0.0
-            ],
-            [
-              0.28,
-              0.68
             ]
           ],
           [

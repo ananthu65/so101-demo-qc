@@ -58,7 +58,17 @@ def write_markdown(results: dict, path: Path) -> None:
         precision = format_interval(metrics["precision"], metrics["precision_ci"])
         recall = format_interval(metrics["recall"], metrics["recall_ci"])
         lines.append(f"| {kind.replace('_', ' ')} | {precision} | {recall} |")
+    glitch = results["glitch_comparison"]
+    jump, median = glitch["detectors"]["jump"], glitch["detectors"]["median_residual"]
     lines.extend([
+        "",
+        "### Glitch detector comparison",
+        "",
+        f"The pilot jump rule correctly flagged {jump['glitches_found']}/{glitch['glitch_trials']} "
+        f"injected glitches. The median residual flagged {median['glitches_found']}/{glitch['glitch_trials']}.",
+        f"On {glitch['clean_trials']} unmodified holdouts, the jump rule emitted "
+        f"{jump['glitch_alarms_on_clean']} glitch alarms and the median residual emitted "
+        f"{median['glitch_alarms_on_clean']}.",
         "",
         "[Confusion matrix](fig_confusion.png)",
         "",
