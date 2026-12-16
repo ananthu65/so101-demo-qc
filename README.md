@@ -1,3 +1,52 @@
 # SO-101 Demo QC
 
-A CPU-only quality checker for SO-101 pick-and-place demonstrations using gripper commands and joint measurements.
+This CPU-only checker audits teleoperated pick-and-place demonstrations before they go into a training set. It reads measured joints and operator commands, labels the gripper phases, and flags missed grasps, drops, regrasping, incomplete runs, pauses, and glitches with a reason and timestamp.
+
+## How it works
+
+When a closed command leaves a gap between the commanded and measured gripper positions, an object may be blocking the fingers. The checker uses that gap to infer a hold from joint telemetry alone, so it needs no camera.
+
+Each frame becomes **EMPTY**, **OPEN**, or **HOLD**. After smoothing brief flickers, the expected sequence is `EMPTY → OPEN → HOLD → OPEN → EMPTY` (rest, reach, hold, release, return). A transition from HOLD to EMPTY without an OPEN command signals a possible drop. Motion thresholds flag unusually long pauses and abrupt joint jumps.
+
+## Quick start
+
+Use Python 3.13.
+
+```sh
+pip install -r requirements.txt
+python scripts/fetch_data.py
+python run.py
+```
+
+Use `python scripts/fetch_data.py --resume` to reuse valid cached pages. The runner defaults to `--data data/pages --out outputs`. It writes [JSON results](outputs/results.json), a [Markdown report](outputs/results.md), and figures.
+
+## Results
+
+The canonical sequence occurred in **48 of 50** recordings. Motion thresholds were fitted on the even-numbered episodes. Faults were injected into copies of the odd-numbered episodes, and the unmodified versions served as clean holdouts for false-alarm accounting.
+
+The rules assigned the correct label to **132 of 150** injected faults. Isolation Forest flagged **34 of 150** as anomalous. The Isolation Forest cutoff was chosen to match the rules’ false-alarm count on the unmodified holdouts, and each flagged **1 of 25**. The rules predict a fault type, while Isolation Forest produces a generic anomaly score.
+
+| Injected fault | Rules, correct label | Isolation Forest, any flag |
+| --- | ---: | ---: |
+| Missed grasp | 25/25 | 2/25 |
+| Drop | 25/25 | 0/25 |
+| Regrasp | 20/25 | 3/25 |
+| Pause | 25/25 | 13/25 |
+| Glitch | 12/25 | 9/25 |
+| Incomplete | 25/25 | 7/25 |
+
+![Gripper commands and measurements in an unmodified demonstration and its injected-drop variant](outputs/fig_timeline.png)
+
+![Share of injected faults found by the rules and Isolation Forest](outputs/fig_recall.png)
+
+## What changed after the first pilot
+
+The original smoothing erased some quick release commands and incorrectly flagged drops. Allowing shorter OPEN runs kept those releases visible to the grammar.
+
+## Limits
+
+Injected faults are cleaner than real failures. This study covers one task on one robot, and the dataset has no human-labeled real failures. The unmodified recordings are treated as clean for the test, so a counted false alarm can still be worth reviewing.
+
+## Dataset credit
+
+LeRobot provides [`lerobot/svla_so101_pickplace`](https://huggingface.co/datasets/lerobot/svla_so101_pickplace) under Apache-2.0. The dataset card names the capture metadata’s robot type as `so100_follower`. The project name follows the dataset identifier. The checker code is [MIT-licensed](LICENSE).

@@ -1,0 +1,54 @@
+"""Write human-readable experiment summaries."""
+
+from pathlib import Path
+
+
+def write_markdown(results: dict, path: Path) -> None:
+    """Write a compact Markdown view of the JSON results."""
+    audit, test = results["real_audit"], results["fault_test"]
+    lines = [
+        "# SO-101 demo checker results",
+        "",
+        results["dataset"],
+        "",
+        f"Motion thresholds were fitted on {results['calibration_episodes']} even-numbered episodes.",
+        "",
+        "## Unmodified episodes",
+        "",
+        f"- Canonical phase sequences: {audit['canonical_parse']}/{audit['episodes']}",
+        f"- Flagged recordings: {len(audit['flagged'])}",
+    ]
+    for name, stats in audit["phase_seconds_mean_sd"].items():
+        if stats is not None:
+            lines.append(f"- {name.replace('_', ' ').capitalize()} duration: {stats[0]} s (SD {stats[1]} s)")
+    for ep in audit["flagged"]:
+        flags = ", ".join(f"{kind} at {time} s ({reason})" for kind, time, reason in ep["flags"])
+        lines.append(f"- Episode {ep['episode']} ({ep['phases']}): {flags}")
+    lines.extend([
+        "",
+        "## Held-out fault injection",
+        "",
+        f"Rules flagged {test['false_alarms_on_clean']}/{test['heldout_clean_episodes']} "
+        f"unmodified holdouts. Isolation Forest flagged {test['baseline_false_alarms_on_clean']}.",
+        "",
+        "| Injected fault | Cases | Rules flagged | Correct label | Median onset error (s) |"
+        " Isolation Forest flagged |",
+        "| --- | ---: | ---: | ---: | ---: | ---: |",
+    ])
+    for kind, scores in test["per_fault"].items():
+        timing = scores["rules_median_onset_err_s"]
+        lines.append(
+            f"| {kind.replace('_', ' ')} | {scores['n']} | {scores['rules_detected']} | "
+            f"{scores['rules_right_type']} | {timing if timing is not None else '—'} | "
+            f"{scores['baseline_detected']} |"
+        )
+    lines.extend([
+        "",
+        test["baseline_note"],
+        "",
+        "## Limits",
+        "",
+        "Injected faults are cleaner than real failures. The dataset covers one task on one "
+        "robot, and the recordings have no human-labeled real failures.",
+    ])
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")

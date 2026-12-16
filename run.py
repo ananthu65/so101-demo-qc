@@ -12,6 +12,8 @@ def main() -> None:
         sys.path.insert(0, str(Path(__file__).resolve().parent))
     from so101qc.data import load
     from so101qc.evaluate import evaluate
+    from so101qc.plots import plot_evaluation
+    from so101qc.report import write_markdown
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", type=Path, default=Path("data/pages"))
@@ -24,6 +26,8 @@ def main() -> None:
         args.out.mkdir(parents=True, exist_ok=True)
         summary = json.dumps(evaluation.results, indent=2, allow_nan=False) + "\n"
         (args.out / "results.json").write_text(summary, encoding="utf-8")
+        write_markdown(evaluation.results, args.out / "results.md")
+        plot_evaluation(evaluation, args.out)
     except (OSError, ValueError, KeyError) as exc:
         parser.exit(1, f"Evaluation failed: {exc}\n")
     print(json.dumps(evaluation.results["fault_test"], indent=2))

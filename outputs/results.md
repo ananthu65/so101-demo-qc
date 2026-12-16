@@ -1,0 +1,34 @@
+# SO-101 demo checker results
+
+lerobot/svla_so101_pickplace (Apache-2.0), 50 episodes, 11939 frames, 30 fps
+
+Motion thresholds were fitted on 25 even-numbered episodes.
+
+## Unmodified episodes
+
+- Canonical phase sequences: 48/50
+- Flagged recordings: 2
+- Reach duration: 2.1 s (SD 0.37 s)
+- Hold duration: 1.69 s (SD 0.37 s)
+- Release return duration: 0.43 s (SD 0.04 s)
+- Episode 32 (EMPTY > OPEN > HOLD > OPEN): incomplete at 9.0 s (episode ends in OPEN, not back at rest)
+- Episode 33 (OPEN > EMPTY > OPEN > HOLD > OPEN > EMPTY): missed_grasp at 1.0 s (gripper closed fully after reaching: nothing grasped), pause at 0.0 s (arm still for 1.0 s in the middle of the task)
+
+## Held-out fault injection
+
+Rules flagged 1/25 unmodified holdouts. Isolation Forest flagged 1.
+
+| Injected fault | Cases | Rules flagged | Correct label | Median onset error (s) | Isolation Forest flagged |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| missed grasp | 25 | 25 | 25 | 0.0 | 2 |
+| drop | 25 | 25 | 25 | 0.0 | 0 |
+| regrasp | 25 | 20 | 20 | 0.0 | 3 |
+| pause | 25 | 25 | 25 | 0.03 | 13 |
+| glitch | 25 | 13 | 12 | 0.0 | 9 |
+| incomplete | 25 | 25 | 25 | 0.0 | 7 |
+
+Isolation Forest on 8 episode statistics. The strict score cutoff uses a quantile of clean holdout scores, targeting the rules' false-alarm rate with a minimum budget of one episode. Ties can reduce the observed rate.
+
+## Limits
+
+Injected faults are cleaner than real failures. The dataset covers one task on one robot, and the recordings have no human-labeled real failures.

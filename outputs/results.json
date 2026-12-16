@@ -1,0 +1,110 @@
+{
+  "dataset": "lerobot/svla_so101_pickplace (Apache-2.0), 50 episodes, 11939 frames, 30 fps",
+  "frame_rate_hz": 30,
+  "frames": 11939,
+  "calibration_episodes": 25,
+  "thresholds_from_even_episodes": {
+    "still_speed": 0.24,
+    "pause_s": 0.967,
+    "jump": 29.107
+  },
+  "real_audit": {
+    "episodes": 50,
+    "canonical_parse": 48,
+    "phase_seconds_mean_sd": {
+      "reach": [
+        2.1,
+        0.37
+      ],
+      "hold": [
+        1.69,
+        0.37
+      ],
+      "release_return": [
+        0.43,
+        0.04
+      ]
+    },
+    "flagged": [
+      {
+        "episode": 32,
+        "seconds": 9.0,
+        "phases": "EMPTY > OPEN > HOLD > OPEN",
+        "flags": [
+          [
+            "incomplete",
+            9.0,
+            "episode ends in OPEN, not back at rest"
+          ]
+        ]
+      },
+      {
+        "episode": 33,
+        "seconds": 8.0,
+        "phases": "OPEN > EMPTY > OPEN > HOLD > OPEN > EMPTY",
+        "flags": [
+          [
+            "missed_grasp",
+            1.0,
+            "gripper closed fully after reaching: nothing grasped"
+          ],
+          [
+            "pause",
+            0.0,
+            "arm still for 1.0 s in the middle of the task"
+          ]
+        ]
+      }
+    ]
+  },
+  "fault_test": {
+    "heldout_clean_episodes": 25,
+    "false_alarms_on_clean": 1,
+    "per_fault": {
+      "missed_grasp": {
+        "n": 25,
+        "rules_detected": 25,
+        "rules_right_type": 25,
+        "rules_median_onset_err_s": 0.0,
+        "baseline_detected": 2
+      },
+      "drop": {
+        "n": 25,
+        "rules_detected": 25,
+        "rules_right_type": 25,
+        "rules_median_onset_err_s": 0.0,
+        "baseline_detected": 0
+      },
+      "regrasp": {
+        "n": 25,
+        "rules_detected": 20,
+        "rules_right_type": 20,
+        "rules_median_onset_err_s": 0.0,
+        "baseline_detected": 3
+      },
+      "pause": {
+        "n": 25,
+        "rules_detected": 25,
+        "rules_right_type": 25,
+        "rules_median_onset_err_s": 0.03,
+        "baseline_detected": 13
+      },
+      "glitch": {
+        "n": 25,
+        "rules_detected": 13,
+        "rules_right_type": 12,
+        "rules_median_onset_err_s": 0.0,
+        "baseline_detected": 9
+      },
+      "incomplete": {
+        "n": 25,
+        "rules_detected": 25,
+        "rules_right_type": 25,
+        "rules_median_onset_err_s": 0.0,
+        "baseline_detected": 7
+      }
+    },
+    "baseline_false_alarms_on_clean": 1,
+    "baseline_note": "Isolation Forest on 8 episode statistics. The strict score cutoff uses a quantile of clean holdout scores, targeting the rules' false-alarm rate with a minimum budget of one episode. Ties can reduce the observed rate."
+  }
+}
