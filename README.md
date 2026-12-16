@@ -43,6 +43,10 @@ The [results report](outputs/results.md) gives per-fault precision and recall wi
 
 ![Episode-cluster bootstrap confusion matrix for the rules](outputs/fig_confusion.png)
 
+### Learned baseline
+
+Logistic regression pools windowed joint features and trains on even episodes and their injected variants. On the same odd episodes it correctly labeled **144 of 150** faults and flagged **1 of 25** unmodified holdouts. It predicts the most probable class using training-fit scaling and weights. The [per-fault comparison](outputs/results.md) includes the rules, which correctly labeled 145 faults with 1 alarm on the unmodified holdouts.
+
 ## Threshold sensitivity
 
 The sweep changes the commanded opening and gripper gap cutoffs while reusing the same injected trials. Motion limits are refitted on the even episodes at each grid point. The plot shows how correctly labeled fault recall and alarms on unmodified holdouts respond to the two cutoffs.

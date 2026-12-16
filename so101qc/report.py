@@ -58,6 +58,24 @@ def write_markdown(results: dict, path: Path) -> None:
         precision = format_interval(metrics["precision"], metrics["precision_ci"])
         recall = format_interval(metrics["recall"], metrics["recall_ci"])
         lines.append(f"| {kind.replace('_', ' ')} | {precision} | {recall} |")
+    learned = results["learned_baseline"]
+    if learned["available"]:
+        rules_total = sum(row["rules_right_type"] for row in test["per_fault"].values())
+        lines.extend([
+            "",
+            "### Learned baseline",
+            "",
+            f"Logistic regression correctly labeled {learned['correct_labels']}/{learned['faulty_trials']} "
+            f"faults and flagged {learned['false_alarms_on_clean']}/{learned['clean_trials']} "
+            f"unmodified holdouts. The rules correctly labeled {rules_total} "
+            f"with {test['false_alarms_on_clean']} alarms on the same holdouts.",
+            "",
+            "| Injected fault | Logistic regression, correct label | Rules, correct label |",
+            "| --- | ---: | ---: |",
+        ])
+        for kind, summary in learned["per_fault"].items():
+            rules = test["per_fault"][kind]["rules_right_type"]
+            lines.append(f"| {kind.replace('_', ' ')} | {summary['correct_labels']} | {rules} |")
     glitch = results["glitch_comparison"]
     jump, median = glitch["detectors"]["jump"], glitch["detectors"]["median_residual"]
     lines.extend([

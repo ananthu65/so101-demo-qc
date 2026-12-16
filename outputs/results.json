@@ -76,6 +76,45 @@
       }
     }
   },
+  "learned_baseline": {
+    "available": true,
+    "model": "Multinomial logistic regression with per-feature standardization",
+    "window_frames": 15,
+    "stride_frames": 7,
+    "training_clean": 25,
+    "training_faulty": 150,
+    "clean_trials": 25,
+    "faulty_trials": 150,
+    "correct_labels": 144,
+    "false_alarms_on_clean": 1,
+    "decision": "Highest predicted class probability, with no holdout threshold fitting",
+    "per_fault": {
+      "missed_grasp": {
+        "n": 25,
+        "correct_labels": 25
+      },
+      "drop": {
+        "n": 25,
+        "correct_labels": 23
+      },
+      "regrasp": {
+        "n": 25,
+        "correct_labels": 23
+      },
+      "pause": {
+        "n": 25,
+        "correct_labels": 23
+      },
+      "glitch": {
+        "n": 25,
+        "correct_labels": 25
+      },
+      "incomplete": {
+        "n": 25,
+        "correct_labels": 25
+      }
+    }
+  },
   "threshold_sensitivity": {
     "open_cmd": [
       3.0,

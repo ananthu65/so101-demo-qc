@@ -42,6 +42,19 @@ Precision includes flags from every trial, including unmodified holdouts. Interv
 | glitch | 100.0% [100.0%, 100.0%] | 100.0% [100.0%, 100.0%] |
 | incomplete | 100.0% [100.0%, 100.0%] | 100.0% [100.0%, 100.0%] |
 
+### Learned baseline
+
+Logistic regression correctly labeled 144/150 faults and flagged 1/25 unmodified holdouts. The rules correctly labeled 145 with 1 alarms on the same holdouts.
+
+| Injected fault | Logistic regression, correct label | Rules, correct label |
+| --- | ---: | ---: |
+| missed grasp | 25 | 25 |
+| drop | 23 | 25 |
+| regrasp | 23 | 20 |
+| pause | 23 | 25 |
+| glitch | 25 | 25 |
+| incomplete | 25 | 25 |
+
 ### Glitch detector comparison
 
 The pilot jump rule correctly flagged 12/25 injected glitches. The median residual flagged 25/25.

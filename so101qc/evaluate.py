@@ -9,6 +9,7 @@ from .config import DEFAULT_SETTINGS, Settings
 from .data import Episode
 from .faults import FAULTS, FaultyEpisode, can_inject, inject
 from .grammar import CANONICAL, Flag, Thresholds, calibrate, check
+from .learned import learned_results
 from .metrics import summarize_predictions
 from .sensitivity import sweep_thresholds
 from .symbols import FPS, SYM, runs, symbols
@@ -109,6 +110,7 @@ def evaluate(
         "thresholds_from_even_episodes": {name: round(value, 3) for name, value in thr.items()},
         "real_audit": audit_episodes(episodes, thr, settings),
         "glitch_comparison": compare_glitch_detectors(clean, faulty, thr, settings),
+        "learned_baseline": learned_results(calib, clean, faulty),
         "threshold_sensitivity": sweep_thresholds(calib, clean, faulty, settings),
         "fault_test": {
             "heldout_clean_episodes": len(clean),
