@@ -16,12 +16,14 @@ def main() -> None:
     from so101qc.grammar import calibrate
     from so101qc.plots import plot_evaluation, timeline
     from so101qc.report import episode_summary, write_markdown
+    from so101qc.stream import replay
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", type=Path, default=Path("data/pages"))
     parser.add_argument("--out", type=Path, default=Path("outputs"))
     parser.add_argument("--config", type=Path, help="YAML overrides for the default thresholds")
     parser.add_argument("--episode", type=int, help="print the flags and plot one episode")
+    parser.add_argument("--stream", action="store_true", help="display the frame-by-frame replay")
     parser.add_argument("--synthetic", action="store_true", help="label a smoke-test sample")
     args = parser.parse_args()
     try:
@@ -36,7 +38,14 @@ def main() -> None:
             path = args.out / f"episode_{args.episode}.png"
             timeline([(selected, f"Episode {args.episode}")], thr, settings, path)
             print(episode_summary(selected, thr, settings))
-            print(f"Timeline: {path}")
+            print(f"Batch timeline: {path}")
+            if args.stream:
+                print("Streaming alerts (emitted time, estimated event time):")
+                events = list(replay(selected, thr, settings))
+                for event in events:
+                    print(f"  {event.emitted_s:6.2f} s, {event.onset_s:6.2f} s  {event.kind}: {event.reason}")
+                if not events:
+                    print("  No alerts.")
             return
         evaluation = evaluate(episodes, rows, settings=settings, synthetic=args.synthetic)
         args.out.mkdir(parents=True, exist_ok=True)
@@ -53,6 +62,13 @@ def main() -> None:
     print(f"Unmodified holdouts flagged: {test['false_alarms_on_clean']} / {test['heldout_clean_episodes']}")
     audit = evaluation.results["real_audit"]
     print(f"Canonical: {audit['canonical_parse']} / {audit['episodes']}")
+    if args.stream:
+        stream = evaluation.results["streaming"]
+        print(f"Streaming detections: {stream['detected']} / {stream['faulty_trials']}")
+        for kind, summary in stream["per_fault"].items():
+            delay = summary["median_delay_s"]
+            print(f"  {kind}: {summary['detected']} / {summary['n']}, median delay "
+                  + (f"{delay:.3f} s" if delay is not None else "unavailable"))
 
 
 if __name__ == "__main__":

@@ -12,6 +12,7 @@ from .grammar import CANONICAL, Flag, Thresholds, calibrate, check
 from .learned import learned_results
 from .metrics import summarize_predictions
 from .sensitivity import sweep_thresholds
+from .stream import evaluate_stream
 from .symbols import FPS, SYM, runs, symbols
 
 DATASET = "lerobot/svla_so101_pickplace"
@@ -111,6 +112,7 @@ def evaluate(
         "real_audit": audit_episodes(episodes, thr, settings),
         "glitch_comparison": compare_glitch_detectors(clean, faulty, thr, settings),
         "learned_baseline": learned_results(calib, clean, faulty),
+        "streaming": evaluate_stream(clean, faulty, thr, settings),
         "threshold_sensitivity": sweep_thresholds(calib, clean, faulty, settings),
         "fault_test": {
             "heldout_clean_episodes": len(clean),

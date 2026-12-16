@@ -64,6 +64,20 @@ On 25 unmodified holdouts, the jump rule emitted 0 glitch alarms and the median 
 
 [Threshold sensitivity](fig_sensitivity.png) reuses the same holdout trials at every grid point and refits motion limits on the even episodes.
 
+## Streaming replay
+
+Streaming caught 144/150 faults by type at or after the injected onset, and flagged 1/25 unmodified holdouts.
+Delay is the time from injection to the first emitted alert of the correct type.
+
+| Fault | Detected | Early matching alerts | Median delay (s) |
+| --- | ---: | ---: | ---: |
+| missed grasp | 24/25 | 1 | 0.267 |
+| drop | 25/25 | 0 | 0.267 |
+| regrasp | 20/25 | 0 | 0.267 |
+| pause | 25/25 | 0 | 0.967 |
+| glitch | 25/25 | 0 | 0.1 |
+| incomplete | 25/25 | 0 | 0.0 |
+
 ## Limits
 
 Injected faults are cleaner than real failures. The dataset covers one task on one robot, and the recordings have no human-labeled real failures.

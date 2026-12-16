@@ -97,6 +97,27 @@ def write_markdown(results: dict, path: Path) -> None:
         "[Threshold sensitivity](fig_sensitivity.png) reuses the same holdout trials at every "
         "grid point and refits motion limits on the even episodes.",
         "",
+        "## Streaming replay",
+        "",
+    ])
+    stream = results["streaming"]
+    lines.extend([
+        f"Streaming caught {stream['detected']}/{stream['faulty_trials']} faults by type at or "
+        f"after the injected onset, and flagged {stream['false_alarms_on_clean']}/"
+        f"{stream['clean_trials']} unmodified holdouts.",
+        "Delay is the time from injection to the first emitted alert of the correct type.",
+        "",
+        "| Fault | Detected | Early matching alerts | Median delay (s) |",
+        "| --- | ---: | ---: | ---: |",
+    ])
+    for kind, row in stream["per_fault"].items():
+        delay = row["median_delay_s"]
+        lines.append(
+            f"| {kind.replace('_', ' ')} | {row['detected']}/{row['n']} | "
+            f"{row['early_matching_alerts']} | {delay if delay is not None else '—'} |"
+        )
+    lines.extend([
+        "",
         "## Limits",
         "",
         "Injected faults are cleaner than real failures. The dataset covers one task on one "
@@ -116,7 +137,7 @@ def episode_summary(episode: Episode, thr: Thresholds, settings: Settings) -> st
     """Format a selected episode's phases and timestamped flags."""
     phases, flags, labels = check(episode["S"], episode["A"], thr, settings)
     lines = [f"Episode {episode['id']}", "Phases: " + " > ".join(labels)]
-    lines.extend(f"  {start:6.2f}–{end:6.2f} s  {name}" for name, start, end in phases)
+    lines.extend(f"  {start:6.2f} to {end:6.2f} s  {name}" for name, start, end in phases)
     lines.append("Flags:" if flags else "No flags.")
     lines.extend(f"  {time:6.2f} s  {kind}: {reason}" for kind, time, reason in flags)
     return "\n".join(lines)

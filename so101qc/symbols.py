@@ -18,15 +18,20 @@ def symbols(
     S: JointArray, A: JointArray, settings: Settings = DEFAULT_SETTINGS
 ) -> SymbolArray:
     """Classify each frame and smooth brief flickers, retaining short releases."""
-    measured, commanded = S[:, 5], A[:, 5]
-    result = np.full(len(measured), EMPTY, dtype=int)
-    result[(commanded > settings.open_cmd) | (measured > settings.measured_open)] = OPEN
-    result[
-        (commanded <= settings.open_cmd)
-        & (measured - commanded > settings.hold_gap)
-        & (measured <= settings.measured_open)
-    ] = HOLD
-    return clean_runs(result, {EMPTY: settings.min_empty, OPEN: settings.min_open, HOLD: settings.min_hold})
+    return clean_runs(classify_gripper(S[:, 5], A[:, 5], settings), min_runs(settings))
+
+
+def classify_gripper(
+    measured: JointArray | float, commanded: JointArray | float, settings: Settings
+) -> SymbolArray:
+    """Apply the unsmoothed symbol rules to a frame or an array of frames."""
+    opened = (commanded > settings.open_cmd) | (measured > settings.measured_open)
+    return np.where(opened, OPEN, np.where(measured - commanded > settings.hold_gap, HOLD, EMPTY))
+
+
+def min_runs(settings: Settings) -> dict[int, int]:
+    """Return the minimum duration in frames for each symbol."""
+    return {EMPTY: settings.min_empty, OPEN: settings.min_open, HOLD: settings.min_hold}
 
 
 def runs(sym: SymbolArray) -> list[Run]:

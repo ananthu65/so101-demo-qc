@@ -115,6 +115,50 @@
       }
     }
   },
+  "streaming": {
+    "faulty_trials": 150,
+    "clean_trials": 25,
+    "false_alarms_on_clean": 1,
+    "detected": 144,
+    "per_fault": {
+      "missed_grasp": {
+        "n": 25,
+        "detected": 24,
+        "early_matching_alerts": 1,
+        "median_delay_s": 0.267
+      },
+      "drop": {
+        "n": 25,
+        "detected": 25,
+        "early_matching_alerts": 0,
+        "median_delay_s": 0.267
+      },
+      "regrasp": {
+        "n": 25,
+        "detected": 20,
+        "early_matching_alerts": 0,
+        "median_delay_s": 0.267
+      },
+      "pause": {
+        "n": 25,
+        "detected": 25,
+        "early_matching_alerts": 0,
+        "median_delay_s": 0.967
+      },
+      "glitch": {
+        "n": 25,
+        "detected": 25,
+        "early_matching_alerts": 0,
+        "median_delay_s": 0.1
+      },
+      "incomplete": {
+        "n": 25,
+        "detected": 25,
+        "early_matching_alerts": 0,
+        "median_delay_s": 0.0
+      }
+    }
+  },
   "threshold_sensitivity": {
     "open_cmd": [
       3.0,
