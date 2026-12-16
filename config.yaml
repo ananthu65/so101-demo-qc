@@ -1,0 +1,12 @@
+# Gripper position is in the native LeRobot units. Durations use 30 fps.
+open_cmd: 5.0
+hold_gap: 3.0
+measured_open: 12.0
+min_empty: 9
+min_open: 3
+min_hold: 9
+
+# Motion limits fitted on the even-numbered episodes.
+still_percentile: 10.0
+pause_margin_s: 0.3
+jump_multiplier: 1.5

@@ -5,6 +5,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from .baseline import baseline_scores
+from .config import DEFAULT_SETTINGS, Settings
 from .data import Episode
 from .faults import FAULTS, FaultyEpisode, can_inject, inject
 from .grammar import CANONICAL, Flag, Thresholds, calibrate, check
@@ -19,6 +20,7 @@ class Evaluation:
 
     results: dict
     thresholds: Thresholds
+    settings: Settings
     clean: list[Episode]
     faulty: list[FaultyEpisode]
     clean_flags: list[list[Flag]]
@@ -33,20 +35,20 @@ def split_episodes(episodes: list[Episode]) -> tuple[list[Episode], list[Episode
     )
 
 
-def audit_episodes(episodes: list[Episode], thr: Thresholds) -> dict:
+def audit_episodes(episodes: list[Episode], thr: Thresholds, settings: Settings) -> dict:
     """Summarize phase sequences and retain flags from the unmodified recordings."""
     audit = []
     canonical = 0
     durations: dict[str, list[float]] = {"reach": [], "hold": [], "release_return": []}
     for ep in episodes:
-        _, flags, labels = check(ep["S"], ep["A"], thr)
+        _, flags, labels = check(ep["S"], ep["A"], thr, settings)
         if flags:
             audit.append({
                 "episode": ep["id"], "seconds": round(len(ep["S"]) / FPS, 1),
                 "phases": " > ".join(labels),
                 "flags": [(kind, round(time, 1), reason) for kind, time, reason in flags],
             })
-        segments = runs(symbols(ep["S"], ep["A"]))
+        segments = runs(symbols(ep["S"], ep["A"], settings))
         if [SYM[label] for label, _, _ in segments] == CANONICAL:
             canonical += 1
             for name, (_, start, end) in zip(durations, segments[1:4]):
@@ -63,16 +65,18 @@ def audit_episodes(episodes: list[Episode], thr: Thresholds) -> dict:
     }
 
 
-def evaluate(episodes: list[Episode], nrows: int, *, synthetic: bool = False) -> Evaluation:
+def evaluate(
+    episodes: list[Episode], nrows: int, *, settings: Settings = DEFAULT_SETTINGS, synthetic: bool = False
+) -> Evaluation:
     """Run the seed-fixed pilot experiment and collect reproducible summaries."""
     calib, clean = split_episodes(episodes)
     if not clean:
         raise ValueError("Evaluation needs an odd-numbered episode with an injectable task.")
-    thr = calibrate(calib)
+    thr = calibrate(calib, settings)
     rng = np.random.default_rng(0)
     faulty = [inject(ep, kind, rng) for ep in clean for kind in FAULTS]
-    clean_flags = [check(ep["S"], ep["A"], thr)[1] for ep in clean]
-    fault_flags = [check(ep["S"], ep["A"], thr)[1] for ep in faulty]
+    clean_flags = [check(ep["S"], ep["A"], thr, settings)[1] for ep in clean]
+    fault_flags = [check(ep["S"], ep["A"], thr, settings)[1] for ep in faulty]
     fp_clean = sum(map(bool, clean_flags))
 
     clean_scores, fault_scores = baseline_scores(calib, clean, faulty)
@@ -101,7 +105,7 @@ def evaluate(episodes: list[Episode], nrows: int, *, synthetic: bool = False) ->
         "frames": nrows,
         "calibration_episodes": len(calib),
         "thresholds_from_even_episodes": {name: round(value, 3) for name, value in thr.items()},
-        "real_audit": audit_episodes(episodes, thr),
+        "real_audit": audit_episodes(episodes, thr, settings),
         "fault_test": {
             "heldout_clean_episodes": len(clean),
             "false_alarms_on_clean": fp_clean,
@@ -114,4 +118,4 @@ def evaluate(episodes: list[Episode], nrows: int, *, synthetic: bool = False) ->
             ),
         },
     }
-    return Evaluation(results, thr, clean, faulty, clean_flags, fault_flags)
+    return Evaluation(results, thr, settings, clean, faulty, clean_flags, fault_flags)

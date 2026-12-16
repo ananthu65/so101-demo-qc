@@ -18,7 +18,7 @@ python scripts/fetch_data.py
 python run.py
 ```
 
-Use `python scripts/fetch_data.py --resume` to reuse valid cached pages. The runner defaults to `--data data/pages --out outputs`. It writes [JSON results](outputs/results.json), a [Markdown report](outputs/results.md), and figures.
+Use `python scripts/fetch_data.py --resume` to reuse valid cached pages. The runner defaults to `--data data/pages --out outputs`. Edit [config.yaml](config.yaml) or pass `--config` with a YAML file of threshold overrides. Fault variants are built using the repository defaults so the ground truth stays fixed across overrides. It writes [JSON results](outputs/results.json), a [Markdown report](outputs/results.md), and figures.
 
 ## Results
 

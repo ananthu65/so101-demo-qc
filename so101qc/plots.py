@@ -7,6 +7,7 @@ import numpy as np
 from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
 
+from .config import Settings
 from .data import Episode
 from .evaluate import Evaluation
 from .faults import FAULTS
@@ -17,7 +18,7 @@ COLORS = {0: "#d9d9d9", 1: "#9ecae1", 2: "#fdae6b"}
 
 
 def timeline(
-    panels: list[tuple[Episode, str]], thr: Thresholds, path: Path
+    panels: list[tuple[Episode, str]], thr: Thresholds, settings: Settings, path: Path
 ) -> None:
     """Plot gripper readings, symbols and flags for one or more episodes."""
     plt.switch_backend("Agg")
@@ -25,11 +26,11 @@ def timeline(
     for ax, (ep, title) in zip(axes[:, 0], panels):
         S, A = ep["S"], ep["A"]
         times = np.arange(len(S)) / FPS
-        for label, start, end in runs(symbols(S, A)):
+        for label, start, end in runs(symbols(S, A, settings)):
             ax.axvspan(start / FPS, end / FPS, color=COLORS[label], alpha=0.6, lw=0)
         ax.plot(times, S[:, 5], color="black", lw=1.5)
         ax.plot(times, A[:, 5], "--", color="#555555", lw=1)
-        _, flags, _ = check(S, A, thr)
+        _, flags, _ = check(S, A, thr, settings)
         for kind, time, _ in flags:
             ax.axvline(time, color="#a51616", lw=1)
             ax.annotate(kind, (time, 0.8), xycoords=("data", "axes fraction"),
@@ -55,6 +56,7 @@ def plot_evaluation(evaluation: Evaluation, out: Path) -> None:
     timeline(
         [(real, f"Episode {real['id']}"), (dropped, "Same episode with an injected drop")],
         evaluation.thresholds,
+        evaluation.settings,
         out / "fig_timeline.png",
     )
 

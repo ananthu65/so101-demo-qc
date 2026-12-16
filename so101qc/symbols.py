@@ -3,30 +3,30 @@
 import numpy as np
 from numpy.typing import NDArray
 
+from .config import DEFAULT_SETTINGS, Settings
+
 FPS = 30
 EMPTY, OPEN, HOLD = range(3)
 SYM = {EMPTY: "EMPTY", OPEN: "OPEN", HOLD: "HOLD"}
-OPEN_CMD = 5.0
-HOLD_GAP = 3.0
-MEASURED_OPEN = 12.0
-MIN_RUN = {EMPTY: 9, OPEN: 3, HOLD: 9}
 
 JointArray = NDArray[np.float64]
 SymbolArray = NDArray[np.int_]
 Run = tuple[int, int, int]
 
 
-def symbols(S: JointArray, A: JointArray) -> SymbolArray:
+def symbols(
+    S: JointArray, A: JointArray, settings: Settings = DEFAULT_SETTINGS
+) -> SymbolArray:
     """Classify each frame and smooth brief flickers, retaining short releases."""
     measured, commanded = S[:, 5], A[:, 5]
     result = np.full(len(measured), EMPTY, dtype=int)
-    result[(commanded > OPEN_CMD) | (measured > MEASURED_OPEN)] = OPEN
+    result[(commanded > settings.open_cmd) | (measured > settings.measured_open)] = OPEN
     result[
-        (commanded <= OPEN_CMD)
-        & (measured - commanded > HOLD_GAP)
-        & (measured <= MEASURED_OPEN)
+        (commanded <= settings.open_cmd)
+        & (measured - commanded > settings.hold_gap)
+        & (measured <= settings.measured_open)
     ] = HOLD
-    return clean_runs(result, MIN_RUN)
+    return clean_runs(result, {EMPTY: settings.min_empty, OPEN: settings.min_open, HOLD: settings.min_hold})
 
 
 def runs(sym: SymbolArray) -> list[Run]:

@@ -5,6 +5,7 @@ from typing import TypedDict
 import numpy as np
 from numpy.typing import NDArray
 
+from .config import DEFAULT_SETTINGS, Settings
 from .data import Episode
 from .symbols import EMPTY, FPS, HOLD, OPEN, SYM, JointArray, arm_speed, runs, symbols
 
@@ -37,10 +38,10 @@ def longest_still(still: NDArray[np.bool_]) -> tuple[int, int]:
 
 
 def check(
-    S: JointArray, A: JointArray, thr: Thresholds
+    S: JointArray, A: JointArray, thr: Thresholds, settings: Settings = DEFAULT_SETTINGS
 ) -> tuple[list[Phase], list[Flag], list[str]]:
     """Return the phase sequence and the type, time and reason of each flag."""
-    segments = runs(symbols(S, A))
+    segments = runs(symbols(S, A, settings))
     holds = [(start, end) for label, start, end in segments if label == HOLD]
     flags: list[Flag] = []
     for previous, current in zip(segments, segments[1:]):
@@ -87,23 +88,23 @@ def check(
     return phases, flags, [label for label, _, _ in phases]
 
 
-def calibrate(episodes: list[Episode]) -> Thresholds:
+def calibrate(episodes: list[Episode], settings: Settings = DEFAULT_SETTINGS) -> Thresholds:
     """Fit the motion limits using only the calibration demonstrations."""
     if not episodes:
         raise ValueError("Calibration requires at least one even-numbered episode.")
     speeds = [arm_speed(ep["S"]) for ep in episodes]
     all_speeds = np.concatenate(speeds)
     moving = all_speeds[all_speeds > 0]
-    still_speed = float(np.percentile(moving, 10)) if moving.size else 0.0
+    still_speed = float(np.percentile(moving, settings.still_percentile)) if moving.size else 0.0
     still_runs = []
     for ep, speed in zip(episodes, speeds):
-        opens = [(start, end) for label, start, end in runs(symbols(ep["S"], ep["A"]))
+        opens = [(start, end) for label, start, end in runs(symbols(ep["S"], ep["A"], settings))
                  if label == OPEN]
         if opens:
             span = speed[opens[0][0]:opens[-1][1]]
             still_runs.append(longest_still(span < still_speed)[0] / FPS)
     return {
         "still_speed": still_speed,
-        "pause_s": max(still_runs, default=0.0) + 0.3,
-        "jump": 1.5 * float(max(speed.max(initial=0.0) for speed in speeds)),
+        "pause_s": max(still_runs, default=0.0) + settings.pause_margin_s,
+        "jump": settings.jump_multiplier * float(max(speed.max(initial=0.0) for speed in speeds)),
     }
